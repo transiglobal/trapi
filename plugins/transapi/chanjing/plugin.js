@@ -16,7 +16,7 @@ export const meta = {
   name: { en: "Chanjing", zh: "蝉镜" },
   icon: "text",
   description: { en: "Chanjing avatar training and talking video generation", zh: "蝉镜数字人定制与口播视频生成" },
-  version: "1.0.0",
+  version: "1.0.1",
   author: { name: "TRAPI" },
   baseUrl: BASE_URL,
   models: [AVATAR_MODEL, VIDEO_MODEL],
@@ -185,8 +185,9 @@ function videoRequest(input) {
 export function buildSubmitRequest(ctx) {
   requireVendorBase(ctx);
   if (!ctx.credential?.appId) throw new Error("Connect a Chanjing account in the channel settings");
+  const headers = { "Content-Type": "application/json" };
   if (ctx.upstreamModel === AVATAR_MODEL && (!ctx.action || ctx.action === AVATAR_ACTION)) {
-    return { url: BASE_URL + CREATE_AVATAR, method: "POST", action: AVATAR_ACTION, body: avatarRequest(ctx.requestBody) };
+    return { url: BASE_URL + CREATE_AVATAR, method: "POST", headers, action: AVATAR_ACTION, body: avatarRequest(ctx.requestBody) };
   }
   if (ctx.upstreamModel !== VIDEO_MODEL || (ctx.action && ctx.action !== VIDEO_ACTION)) throw new Error("Invalid Chanjing task model");
   const body = videoRequest(ctx.requestBody);
@@ -200,11 +201,12 @@ export function buildSubmitRequest(ctx) {
     if (!isID(body.audio.tts.audio_man)) throw new Error("This avatar needs an existing audio.tts.audio_man ID");
     delete body.person_task_id;
   }
-  return { url: BASE_URL + CREATE_VIDEO, method: "POST", action: VIDEO_ACTION, body };
+  return { url: BASE_URL + CREATE_VIDEO, method: "POST", headers, action: VIDEO_ACTION, body };
 }
 
 export function parseSubmitResponse(ctx, response) {
   const body = response.body;
+  if (Number.isSafeInteger(body?.code) && body.code !== 0) throw new Error("Chanjing rejected the task with code " + body.code);
   if (body?.code !== 0 || !isID(body.data)) throw new Error("Chanjing rejected the task or omitted its task ID");
   return { taskId: body.data, taskData: { code: 0, data: { id: body.data, status: ctx.action === AVATAR_ACTION ? 1 : 10 } } };
 }

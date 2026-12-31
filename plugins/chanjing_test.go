@@ -110,6 +110,7 @@ func TestChanjingTaskLifecycle(t *testing.T) {
 	avatarSubmit, err := plugin.CallRequestDescriptor(t.Context(), "buildSubmitRequest", avatar)
 	require.NoError(t, err)
 	assert.Equal(t, chanjingBaseURL+"/open/v1/create_customised_person", avatarSubmit.URL)
+	assert.Equal(t, "application/json", avatarSubmit.Headers["Content-Type"])
 	avatarBody, err := common.Marshal(avatarSubmit.Body)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"name":"Demo avatar","file_id":"sample-file","train_type":"both","language":"cn"}`, string(avatarBody))
@@ -118,6 +119,11 @@ func TestChanjingTaskLifecycle(t *testing.T) {
 	})
 	require.NoError(t, err)
 	assert.Equal(t, "C-sample-avatar", avatarCreated.TaskID)
+	_, err = plugin.CallParseSubmitResponse(t.Context(), avatar, pluginkit.SubmitResponse{
+		StatusCode: http.StatusOK, Body: map[string]any{"code": 400, "msg": "private input"},
+	})
+	require.ErrorContains(t, err, "code 400")
+	assert.NotContains(t, err.Error(), "private input")
 	avatar["taskId"] = avatarCreated.TaskID
 	avatarQuery, err := plugin.CallRequestDescriptor(t.Context(), "buildQueryRequest", avatar)
 	require.NoError(t, err)
@@ -160,6 +166,7 @@ func TestChanjingTaskLifecycle(t *testing.T) {
 	videoSubmit, err := plugin.CallRequestDescriptor(t.Context(), "buildSubmitRequest", video)
 	require.NoError(t, err)
 	assert.Equal(t, chanjingBaseURL+"/open/v1/create_video", videoSubmit.URL)
+	assert.Equal(t, "application/json", videoSubmit.Headers["Content-Type"])
 	videoBody, err := common.Marshal(videoSubmit.Body)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{
