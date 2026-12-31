@@ -171,8 +171,8 @@ func TestChanjingTaskLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `{
 		"person":{"id":"C-sample-avatar","x":0,"y":0,"width":1080,"height":1920},
-		"audio":{"type":"tts","language":"en","tts":{"text":["A short example."],"speed":1,"audio_man":"sample-voice"}},
-		"screen_width":1080,"screen_height":1920,"source":0,"audio_source":0,"model":0
+		"audio":{"type":"tts","language":"en","volume":100,"tts":{"text":["A short example."],"speed":1,"audio_man":"sample-voice"}},
+		"bg_color":"#EDEDED","screen_width":1080,"screen_height":1920,"source":0,"audio_source":0,"model":0
 	}`, string(videoBody))
 	estimate, err := plugin.CallUsage(t.Context(), "extractUsage", video)
 	require.NoError(t, err)
