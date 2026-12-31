@@ -8,7 +8,7 @@ This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI pro
 
 ## Git Remotes
 
-- `origin` — [TNTest/trapi](https://github.com/TNTest/trapi) is the primary repository. Local `main` tracks `origin/main`.
+- `origin` — [transiglobal/trapi](https://github.com/transiglobal/trapi) is the primary repository. Local `main` tracks `origin/main`.
 - `upstream` — [QuantumNous/new-api](https://github.com/QuantumNous/new-api) is the original repository for upstream updates.
 
 ## Production Deployment
