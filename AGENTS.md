@@ -6,6 +6,16 @@ Keep replies to what the task needs; leave out unrequested asides and suggestion
 
 This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI providers (OpenAI, Claude, Gemini, Azure, AWS Bedrock, etc.) behind a unified API, with user management, billing, rate limiting, and an admin dashboard.
 
+## Git Remotes
+
+- `origin` — [TNTest/trapi](https://github.com/TNTest/trapi) is the primary repository. Local `main` tracks `origin/main`.
+- `upstream` — [QuantumNous/new-api](https://github.com/QuantumNous/new-api) is the original repository for upstream updates.
+
+## Production Deployment
+
+The production instance is managed through 宝塔面板 (BT Panel) and deployed with Docker Compose (`docker-compose`) using the official new-api image.
+Read `PRODUCTION_SERVER_IP` from `deployment.local.env` in the repository root. Keep this file local and out of version control.
+
 ## Tech Stack
 
 - **Backend**: Go 1.26 for the root module, `tokenkit/`, and `pluginkit/`, Go 1.25.1 for `relaykit/` (see each module’s `go.mod`), Gin web framework, GORM v2 ORM
