@@ -16,7 +16,7 @@ export const meta = {
   name: { en: "Chanjing", zh: "蝉镜" },
   icon: "text",
   description: { en: "Chanjing avatar training and talking video generation", zh: "蝉镜数字人定制与口播视频生成" },
-  version: "1.0.1",
+  version: "1.0.2",
   author: { name: "TRAPI" },
   baseUrl: BASE_URL,
   models: [AVATAR_MODEL, VIDEO_MODEL],
@@ -165,7 +165,8 @@ function videoRequest(input) {
   }
   const body = {
     person: { x: 0, y: 0, width, height },
-    audio: { type: "tts", language, tts: { text: [text], speed } },
+    audio: { type: "tts", language, volume: 100, tts: { text: [text], speed } },
+    bg_color: "#EDEDED",
     screen_width: width,
     screen_height: height,
     source,
@@ -206,7 +207,21 @@ export function buildSubmitRequest(ctx) {
 
 export function parseSubmitResponse(ctx, response) {
   const body = response.body;
-  if (Number.isSafeInteger(body?.code) && body.code !== 0) throw new Error("Chanjing rejected the task with code " + body.code);
+  if (Number.isSafeInteger(body?.code) && body.code !== 0) {
+    const messages = {
+      AccessToken验证失败: "access token validation failed",
+      APP状态错误: "application is unavailable",
+      "缺少 tts 文本": "missing TTS text",
+      "screen_width 或者 screen_height 不合法": "invalid screen dimensions",
+      字幕宽度不能超过屏幕宽度: "subtitle width exceeds the screen width",
+      字幕高度不能超过屏幕高度: "subtitle height exceeds the screen height",
+      背景颜色格式不正确: "invalid background color",
+      定制数字人不存在: "custom avatar was not found",
+      没有找到对应的声ID: "voice ID was not found",
+    };
+    const reason = Object.keys(messages).find((prefix) => typeof body.msg === "string" && body.msg.includes(prefix));
+    throw new Error("Chanjing rejected the task with code " + body.code + (reason ? ": " + messages[reason] : ""));
+  }
   if (body?.code !== 0 || !isID(body.data)) throw new Error("Chanjing rejected the task or omitted its task ID");
   return { taskId: body.data, taskData: { code: 0, data: { id: body.data, status: ctx.action === AVATAR_ACTION ? 1 : 10 } } };
 }
